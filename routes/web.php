@@ -11,6 +11,16 @@ use App\Http\Controllers\Api\GameApiController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Response;
+
+
+Route::get('/storage/{path}', function ($path) {
+    $filePath = storage_path('app/public/' . $path);
+    if (!file_exists($filePath)) {
+        abort(404);
+    }
+    return Response::file($filePath);
+})->where('path', '.*');
 
 // Halaman Landing Page Publik
 Route::view('/', 'public/landing')->name('home');
