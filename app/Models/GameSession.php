@@ -2,27 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Table('game_sessions')]
-#[Fillable([
-    'user_id',
-    'game_mode',
-    'level_number',
-    'score_earned',
-    'xo_earned',
-    'accuracy_percent',
-    'duration_seconds',
-    'played_at',
-])]
 class GameSession extends Model
 {
     use HasFactory;
 
+    protected $table = 'game_sessions';
+
     public $timestamps = false;
+
+    protected $fillable = [
+        'user_id',
+        'game_mode',
+        'level_number',
+        'score_earned',
+        'xo_earned',
+        'accuracy_percent',
+        'duration_seconds',
+        'played_at',
+    ];
 
     protected function casts(): array
     {
