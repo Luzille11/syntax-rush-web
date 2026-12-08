@@ -2,30 +2,30 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Table('questions')]
-#[Fillable([
-    'level_number',
-    'category',
-    'question_type',
-    'difficulty',
-    'subjek',
-    'predikat',
-    'objek',
-    'keterangan',
-    'reading_passage',
-    'question_text',
-    'option_json',
-    'correct_answer',
-    'created_by',
-])]
 class Question extends Model
 {
     use HasFactory;
+
+    protected $table = 'questions';
+
+    protected $fillable = [
+        'level_number',
+        'category',
+        'question_type',
+        'difficulty',
+        'subjek',
+        'predikat',
+        'objek',
+        'keterangan',
+        'reading_passage',
+        'question_text',
+        'option_json',
+        'correct_answer',
+        'created_by',
+    ];
 
     protected function casts(): array
     {

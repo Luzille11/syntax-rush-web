@@ -2,25 +2,25 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Table('user_level_progress')]
-#[Fillable([
-    'user_id',
-    'level_number',
-    'star_earned',
-    'highest_score',
-    'is_unlocked',
-    'completed_at',
-])]
 class UserLevelProgress extends Model
 {
     use HasFactory;
 
+    protected $table = 'user_level_progress';
+
     public $timestamps = false;
+
+    protected $fillable = [
+        'user_id',
+        'level_number',
+        'star_earned',
+        'highest_score',
+        'is_unlocked',
+        'completed_at',
+    ];
 
     protected function casts(): array
     {

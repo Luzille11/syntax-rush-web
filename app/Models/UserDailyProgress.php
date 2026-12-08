@@ -2,24 +2,24 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Table('user_daily_progress')]
-#[Fillable([
-    'user_id',
-    'challenge_id',
-    'current_value',
-    'is_claimed',
-    'progress_date',
-])]
 class UserDailyProgress extends Model
 {
     use HasFactory;
 
+    protected $table = 'user_daily_progress';
+
     public $timestamps = false;
+
+    protected $fillable = [
+        'user_id',
+        'challenge_id',
+        'current_value',
+        'is_claimed',
+        'progress_date',
+    ];
 
     protected function casts(): array
     {

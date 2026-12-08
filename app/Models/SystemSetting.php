@@ -2,24 +2,24 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Table('system_settings')]
-#[Fillable([
-    'setting_key',
-    'setting_value',
-    'description',
-    'updated_by',
-    'updated_at',
-])]
 class SystemSetting extends Model
 {
     use HasFactory;
 
+    protected $table = 'system_settings';
+
     public $timestamps = false;
+
+    protected $fillable = [
+        'setting_key',
+        'setting_value',
+        'description',
+        'updated_by',
+        'updated_at',
+    ];
 
     protected function casts(): array
     {
