@@ -56,9 +56,8 @@
         <div class="cms-card bg-white border border-gray-200 rounded-2xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-4 flex flex-col">
             <!-- Thumbnail Poster LKPD + Badge Status & Difficulty -->
             <div class="relative w-full h-48 rounded-xl overflow-hidden bg-emerald-50 mb-3.5 border border-gray-200">
-                <img src="{{ $mod->cover_image ? asset('storage/' . $mod->cover_image) : asset('images/LKPD_SPOK.png') }}"
-                     alt="{{ $mod->title }}"
-                     class="w-full h-full object-cover">
+                <img src="{{ $mod->cover_image ? url('media/' . ltrim($mod->cover_image, '/')) : asset('images/LKPD_SPOK.png') }}"
+                alt="{{ $mod->title }}" class="w-full h-full object-cover">
 
                 <!-- Badge Difficulty (Kiri Atas) -->
                 <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase shadow-sm {{ $diffBadgeClass }}">

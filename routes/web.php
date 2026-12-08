@@ -22,6 +22,14 @@ Route::get('/storage/{path}', function ($path) {
     return Response::file($filePath);
 })->where('path', '.*');
 
+Route::get('/media/{path}', function ($path) {
+    $filePath = storage_path('app/public/' . $path);
+    if (!file_exists($filePath)) {
+        abort(404);
+    }
+    return Response::file($filePath);
+})->where('path', '.*')->name('media.serve');
+
 // Halaman Landing Page Publik
 Route::view('/', 'public/landing')->name('home');
 
