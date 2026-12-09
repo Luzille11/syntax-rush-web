@@ -52,12 +52,35 @@
                 'Sedang' => 'bg-amber-500 text-white',
                 default => 'bg-blue-600 text-white',
             };
+
+            // Pilih fallback gambar sesuai kategori materi jika cover upload hilang setelah redeploy
+            $titleLower = strtolower(($mod->title ?? '') . ' ' . ($mod->subtitle ?? ''));
+            if (str_contains($titleLower, 'esai') || str_contains($titleLower, 'menulis')) {
+                $fallbackCover = asset('images/LKPD_Menulis.png');
+            } elseif (str_contains($titleLower, 'ide pokok') || str_contains($titleLower, 'membaca')) {
+                $fallbackCover = asset('images/LKPD_Membaca.png');
+            } else {
+                $fallbackCover = asset('images/LKPD_SPOK.png');
+            }
+
+            $rawCover = trim((string) ($mod->cover_image ?? ''));
+            if ($rawCover === '') {
+                $coverUrl = $fallbackCover;
+            } elseif (str_starts_with($rawCover, 'http://') || str_starts_with($rawCover, 'https://') || str_starts_with($rawCover, 'data:')) {
+                $coverUrl = $rawCover;
+            } elseif (str_starts_with($rawCover, 'images/')) {
+                $coverUrl = asset($rawCover);
+            } else {
+                $coverUrl = url('media/' . ltrim($rawCover, '/'));
+            }
         @endphp
         <div class="cms-card bg-white border border-gray-200 rounded-2xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-4 flex flex-col">
             <!-- Thumbnail Poster LKPD + Badge Status & Difficulty -->
             <div class="relative w-full h-48 rounded-xl overflow-hidden bg-emerald-50 mb-3.5 border border-gray-200">
-                <img src="{{ $mod->cover_image ? url('media/' . ltrim($mod->cover_image, '/')) : asset('images/LKPD_SPOK.png') }}"
-                alt="{{ $mod->title }}" class="w-full h-full object-cover">
+                <img src="{{ $coverUrl }}"
+                     onerror="this.onerror=null;this.src='{{ asset('images/LKPD_SPOK.png') }}';"
+                     alt="{{ $mod->title }}"
+                     class="w-full h-full object-cover">
 
                 <!-- Badge Difficulty (Kiri Atas) -->
                 <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase shadow-sm {{ $diffBadgeClass }}">
@@ -86,7 +109,7 @@
             <div class="flex items-center justify-between gap-1.5 mt-auto pt-2 border-t border-gray-100">
                 <div>
                     @if ($mod->file_path)
-                        <a href="{{ asset('storage/' . $mod->file_path) }}" target="_blank" download
+                        <a href="{{ url('media/' . ltrim($mod->file_path, '/')) }}" target="_blank" download
                            class="inline-flex items-center gap-1 text-[10px] font-bold text-[#7A1E24] hover:underline">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>

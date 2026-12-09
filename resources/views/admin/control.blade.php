@@ -19,16 +19,16 @@
     </div>
     @endif
 
-    <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="w-full grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
 
         <!-- LEFT COLUMN: LEADERBOARD (DARI TABEL users) -->
-        <div class="bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-6 flex flex-col justify-between">
+        <div class="w-full min-w-0 bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-5 sm:p-6 flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-5">
                     <h2 class="font-heading text-base font-extrabold tracking-wide">
                         <span class="text-[#1F1210]">L</span><span class="text-[#7A1E24]">EADERBOARD</span>
                     </h2>
-                    <span class="px-3 py-1 bg-[#FAF7F2] border border-[#E2D5C8] text-[#7A1E24] text-[10px] font-bold rounded-full">
+                    <span class="px-3 py-1 bg-[#FAF7F2] border border-[#E2D5C8] text-[#7A1E24] text-[10px] font-bold rounded-full shrink-0">
                         Periode Bulanan
                     </span>
                 </div>
@@ -38,16 +38,16 @@
                     @php
                         $rank = ($leaderboard->currentPage() - 1) * $leaderboard->perPage() + $index + 1;
                     @endphp
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-[0_3px_12px_rgba(0,0,0,0.06)] px-4 py-3 flex items-center justify-between">
-                        <div class="flex items-center gap-3.5">
-                            <span class="font-heading font-extrabold text-sm text-[#1F1210] w-5 text-center">{{ $rank }}</span>
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-[0_3px_12px_rgba(0,0,0,0.06)] px-4 py-3 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <span class="font-heading font-extrabold text-sm text-[#1F1210] w-5 text-center shrink-0">{{ $rank }}</span>
                             <div class="w-8 h-8 rounded-full bg-[#1F0B0C] text-white flex items-center justify-center text-xs font-bold shrink-0">
                                 {{ strtoupper(substr($player->nama_lengkap ?? 'U', 0, 1)) }}
                             </div>
-                            <span class="text-xs font-bold text-[#1F1210]">{{ $player->nama_lengkap }}</span>
+                            <span class="text-xs font-bold text-[#1F1210] truncate">{{ $player->nama_lengkap }}</span>
                         </div>
 
-                        <span class="px-3.5 py-1 bg-[#1F0B0C] text-white text-[11px] font-bold rounded-md xp-badge">
+                        <span class="px-3.5 py-1 bg-[#1F0B0C] text-white text-[11px] font-bold rounded-md xp-badge shrink-0">
                             {{ $player->xp_point ?? 0 }}
                         </span>
                     </div>
@@ -60,7 +60,7 @@
             </div>
 
             <!-- Bottom Info Auto-Reset 1 Bulan & Pagination Database -->
-            <div class="flex items-center justify-between mt-6 pt-3 border-t border-gray-100">
+            <div class="flex items-center justify-between gap-2 mt-6 pt-3 border-t border-gray-100">
                 <div class="inline-flex items-center gap-2 text-[11px] font-medium text-gray-500">
                     <svg class="w-4 h-4 text-[#7A1E24] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -68,7 +68,7 @@
                     <span>Auto-reset otomatis setiap <strong class="text-[#1F1210]">1 bulan</strong></span>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 shrink-0">
                     @if ($leaderboard->onFirstPage())
                         <span class="w-8 h-8 rounded-full border border-gray-200 bg-gray-50 flex items-center justify-center text-gray-300 cursor-not-allowed">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -103,16 +103,16 @@
         </div>
 
         <!-- RIGHT COLUMN: DAILY CHALLENGES (DARI TABEL daily_challenges & user_daily_progress) -->
-        <div class="bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-6 flex flex-col justify-between">
+        <div class="w-full min-w-0 bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-5 sm:p-6 flex flex-col justify-between">
             <div>
-                <div class="flex items-center justify-between gap-2 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <h2 class="font-heading text-base font-extrabold tracking-wide">
                         <span class="text-[#1F1210]">D</span><span class="text-[#7A1E24]">AILY CHALLENGES</span>
                     </h2>
 
                     @if (in_array(Auth::user()->role, ['Superadmin', 'Admin']))
                     <button type="button" onclick="openCreateQuestModal()"
-                            class="px-5 py-2 bg-[#7A1E24] hover:bg-[#61161B] text-white text-xs font-bold rounded-full shadow-md transition cursor-pointer">
+                            class="px-4 py-2 bg-[#7A1E24] hover:bg-[#61161B] text-white text-xs font-bold rounded-full shadow-md transition cursor-pointer shrink-0">
                         + Tambah Quest
                     </button>
                     @endif
@@ -140,8 +140,9 @@
                             ? (bool) $quest->is_today_selected
                             : (bool) $quest->is_active;
                     @endphp
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-[0_3px_12px_rgba(0,0,0,0.06)] px-4 py-3 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-[0_3px_12px_rgba(0,0,0,0.06)] px-3.5 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
+                        <!-- Kiri: Ikon + Judul + Bar Progres -->
+                        <div class="flex items-center gap-2.5 flex-1 min-w-0 w-full sm:w-auto">
                             <div class="w-8 h-8 rounded-lg bg-[#FAF7F2] border border-[#E2D5C8] flex items-center justify-center text-[#7A1E24] shrink-0">
                                 @if (($quest->icon_type ?? 'clock') === 'spok')
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -166,9 +167,9 @@
                                 @endif
                             </div>
 
-                            <div class="flex-1 max-w-[220px]">
+                            <div class="flex-1 min-w-0">
                                 <p class="text-xs font-bold text-[#1F1210] truncate" title="{{ $quest->title }}">{{ $quest->title }}</p>
-                                <div class="w-full h-2.5 bg-gray-200 rounded-full mt-1.5 overflow-hidden relative">
+                                <div class="w-full h-3 bg-gray-200 rounded-full mt-1.5 overflow-hidden relative">
                                     <div class="h-full bg-[#7A1E24] rounded-full" style="width: {{ $quest->display_percent }}%;"></div>
                                     <span class="absolute inset-0 flex items-center justify-center text-[8px] font-bold {{ $quest->display_percent > 45 ? 'text-white drop-shadow' : 'text-[#1F1210]' }}">
                                         {{ $quest->display_current }}/{{ $quest->target_value }}
@@ -177,33 +178,33 @@
                             </div>
                         </div>
 
-                        <!-- Reward Info + Gambar Chest Otomatis (Tanpa Grayscale) + Toggle Sistem + Edit/Delete -->
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[10px] font-bold text-gray-500 hidden sm:inline">
+                        <!-- Kanan: Reward Info + Gambar Chest + Toggle Sistem + Edit/Delete -->
+                        <div class="flex items-center justify-end gap-1.5 shrink-0 ml-auto">
+                            <span class="text-[10px] font-bold text-gray-500 whitespace-nowrap">
                                 +{{ $rewardAmt }} {{ strtoupper($quest->reward_type ?? 'XP') }}
                             </span>
 
                             <img src="{{ $chestImage }}"
                                  alt="{{ $chestLabel }}"
                                  title="{{ $chestLabel }} (+{{ $rewardAmt }} {{ strtoupper($quest->reward_type ?? 'XP') }})"
-                                 class="w-7 h-7 object-contain shrink-0">
+                                 class="w-6 h-6 object-contain shrink-0">
 
-                            <label class="relative inline-flex items-center cursor-not-allowed opacity-85" title="{{ $isTodayQuest ? 'Aktif terpilih di aplikasi hari ini (3 quest/hari)' : 'Kandidat rotasi harian otomatis' }}">
+                            <label class="relative inline-flex items-center cursor-not-allowed opacity-85 shrink-0" title="{{ $isTodayQuest ? 'Aktif terpilih di aplikasi hari ini (3 quest/hari)' : 'Kandidat rotasi harian otomatis' }}">
                                 <input type="checkbox" class="sr-only peer" {{ $isTodayQuest ? 'checked' : '' }} disabled>
-                                <div class="w-9 h-5 bg-gray-300 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                                <div class="w-8 h-4 bg-gray-300 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
                             </label>
 
                             @if (in_array(Auth::user()->role, ['Superadmin', 'Admin']))
                             <button type="button"
                                     onclick='openEditQuestModal(@json($quest), "{{ route('admin.control.challenges.update', $quest->id) }}")'
                                     title="Edit Quest"
-                                    class="p-1.5 bg-[#1F0B0C] hover:bg-black text-white rounded-md transition cursor-pointer">
+                                    class="p-1.5 bg-[#1F0B0C] hover:bg-black text-white rounded-md transition cursor-pointer shrink-0">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                 </svg>
                             </button>
 
-                            <form action="{{ route('admin.control.challenges.destroy', $quest->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus Daily Quest ini dari daftar?')">
+                            <form action="{{ route('admin.control.challenges.destroy', $quest->id) }}" method="POST" class="inline shrink-0" onsubmit="return confirm('Hapus Daily Quest ini dari daftar?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
