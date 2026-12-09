@@ -30,6 +30,49 @@ class GameApiController extends Controller
         return $fallback;
     }
 
+    /**
+     * Helper insert aman untuk TiDB Cloud apabila tabel tidak memiliki AUTO_INCREMENT pada kolom id.
+     */
+    private function insertSafe(string $table, array $data): int
+    {
+        try {
+            if (Schema::hasColumn($table, 'id') && !isset($data['id'])) {
+                $maxId = (int) DB::table($table)->max('id');
+                $data['id'] = $maxId + 1;
+            }
+            DB::table($table)->insert($data);
+            return (int) ($data['id'] ?? 0);
+        } catch (\Throwable $e) {
+            unset($data['id']);
+            return (int) DB::table($table)->insertGetId($data);
+        }
+    }
+
+    private function ensureUserColumns(): void
+    {
+        if (!Schema::hasTable('users')) {
+            return;
+        }
+        try {
+            Schema::table('users', function ($table) {
+                if (!Schema::hasColumn('users', 'xp_point')) {
+                    $table->integer('xp_point')->default(0);
+                }
+                if (!Schema::hasColumn('users', 'streak_days')) {
+                    $table->integer('streak_days')->default(0);
+                }
+                if (!Schema::hasColumn('users', 'last_streak_date')) {
+                    $table->date('last_streak_date')->nullable();
+                }
+                if (!Schema::hasColumn('users', 'account_status')) {
+                    $table->string('account_status', 30)->default('Aktif');
+                }
+            });
+        } catch (\Throwable $e) {
+            Log::warning('ensureUserColumns warning: ' . $e->getMessage());
+        }
+    }
+
     private function getUserXpValue($user): int
     {
         if (!$user) {
@@ -45,6 +88,7 @@ class GameApiController extends Controller
 
     private function updateUserXpAndStreak(int $userId, array $data): void
     {
+        $this->ensureUserColumns();
         $update = [];
         if (array_key_exists('xp', $data)) {
             foreach (['xp_point', 'xp', 'total_xp', 'poin'] as $col) {
@@ -72,6 +116,7 @@ class GameApiController extends Controller
 
     public function register(Request $request)
     {
+        $this->ensureUserColumns();
         $request->validate([
             'name'     => 'required|string|max:100',
             'contact'  => 'required|string|max:100',
@@ -111,7 +156,7 @@ class GameApiController extends Controller
             'updated_at'     => $now,
         ];
 
-        $userId = DB::table('users')->insertGetId($insertData);
+        $userId = $this->insertSafe('users', $insertData);
 
         return response()->json([
             'status'  => 'success',
@@ -129,6 +174,7 @@ class GameApiController extends Controller
 
     public function login(Request $request)
     {
+        $this->ensureUserColumns();
         $loginInput = trim($request->input('login') ?? $request->input('email') ?? '');
         $password   = (string) $request->input('password', '');
 
@@ -556,20 +602,24 @@ class GameApiController extends Controller
             return;
         }
 
-        if (!Schema::hasColumn('user_level_progress', 'is_completed')) {
-            Schema::table('user_level_progress', function ($table) {
-                $table->boolean('is_completed')->default(true);
-            });
-        }
-        if (!Schema::hasColumn('user_level_progress', 'best_score')) {
-            Schema::table('user_level_progress', function ($table) {
-                $table->integer('best_score')->default(0);
-            });
-        }
-        if (!Schema::hasColumn('user_level_progress', 'play_count')) {
-            Schema::table('user_level_progress', function ($table) {
-                $table->integer('play_count')->default(1);
-            });
+        try {
+            if (!Schema::hasColumn('user_level_progress', 'is_completed')) {
+                Schema::table('user_level_progress', function ($table) {
+                    $table->boolean('is_completed')->default(true);
+                });
+            }
+            if (!Schema::hasColumn('user_level_progress', 'best_score')) {
+                Schema::table('user_level_progress', function ($table) {
+                    $table->integer('best_score')->default(0);
+                });
+            }
+            if (!Schema::hasColumn('user_level_progress', 'play_count')) {
+                Schema::table('user_level_progress', function ($table) {
+                    $table->integer('play_count')->default(1);
+                });
+            }
+        } catch (\Throwable $e) {
+            Log::warning('ensureLevelProgressTable warning: ' . $e->getMessage());
         }
     }
 
@@ -588,20 +638,24 @@ class GameApiController extends Controller
             return;
         }
 
-        if (!Schema::hasColumn('user_daily_progress', 'progress_date')) {
-            Schema::table('user_daily_progress', function ($table) {
-                $table->date('progress_date')->nullable();
-            });
-        }
-        if (!Schema::hasColumn('user_daily_progress', 'current_value')) {
-            Schema::table('user_daily_progress', function ($table) {
-                $table->integer('current_value')->default(0);
-            });
-        }
-        if (!Schema::hasColumn('user_daily_progress', 'is_completed')) {
-            Schema::table('user_daily_progress', function ($table) {
-                $table->boolean('is_completed')->default(false);
-            });
+        try {
+            if (!Schema::hasColumn('user_daily_progress', 'progress_date')) {
+                Schema::table('user_daily_progress', function ($table) {
+                    $table->date('progress_date')->nullable();
+                });
+            }
+            if (!Schema::hasColumn('user_daily_progress', 'current_value')) {
+                Schema::table('user_daily_progress', function ($table) {
+                    $table->integer('current_value')->default(0);
+                });
+            }
+            if (!Schema::hasColumn('user_daily_progress', 'is_completed')) {
+                Schema::table('user_daily_progress', function ($table) {
+                    $table->boolean('is_completed')->default(false);
+                });
+            }
+        } catch (\Throwable $e) {
+            Log::warning('ensureDailyProgressTable warning: ' . $e->getMessage());
         }
     }
 
@@ -669,11 +723,21 @@ class GameApiController extends Controller
         }
 
         $unlockedLevel = min(12, $maxCompleted + 1);
+        $lastPlayedLevel = $unlockedLevel;
+        if (Schema::hasColumn('user_level_progress', 'updated_at')) {
+            $latestRow = DB::table('user_level_progress')
+                ->where('user_id', $userId)
+                ->orderByDesc('updated_at')
+                ->first();
+            if ($latestRow && isset($latestRow->$levelCol)) {
+                $lastPlayedLevel = (int) $latestRow->$levelCol;
+            }
+        }
 
         return response()->json([
             'status'            => 'success',
             'unlocked_level'    => $unlockedLevel,
-            'last_played_level' => $unlockedLevel,
+            'last_played_level' => $lastPlayedLevel,
             'levels'            => $normalizedLevels,
         ]);
     }
@@ -786,7 +850,7 @@ class GameApiController extends Controller
                 }
 
                 if (!empty($sessionData)) {
-                    DB::table('game_sessions')->insert($sessionData);
+                    $this->insertSafe('game_sessions', $sessionData);
                 }
             } catch (\Throwable $e) {
                 Log::warning('Gagal insert game_sessions: ' . $e->getMessage());
@@ -832,7 +896,7 @@ class GameApiController extends Controller
                 if ($hasUpdatedAt) {
                     $ins['updated_at'] = $now;
                 }
-                DB::table('user_level_progress')->insert($ins);
+                $this->insertSafe('user_level_progress', $ins);
             }
 
             $this->ensureDailyProgressTable();
@@ -856,9 +920,9 @@ class GameApiController extends Controller
                         $inc = max($actualXpEarned, $baseXp);
                     } elseif (str_contains($chTitle, 'spok') || str_contains($chTitle, 'susun kalimat')) {
                         $inc = ($lvl % 3 === 1) ? 1 : 0;
-                    } elseif (str_contains($chTitle, 'baca')) {
+                    } elseif (str_contains($chTitle, 'baca') || str_contains($chTitle, 'reading')) {
                         $inc = ($lvl % 3 === 2) ? 1 : 0;
-                    } elseif (str_contains($chTitle, 'esai') || str_contains($chTitle, 'tulis')) {
+                    } elseif (str_contains($chTitle, 'esai') || str_contains($chTitle, 'tulis') || str_contains($chTitle, 'writing')) {
                         $inc = ($lvl % 3 === 0) ? 1 : 0;
                     } elseif (
                         str_contains($chTitle, 'level') ||
@@ -890,7 +954,7 @@ class GameApiController extends Controller
                                     'updated_at'    => $now,
                                 ]);
                         } else {
-                            DB::table('user_daily_progress')->insert([
+                            $this->insertSafe('user_daily_progress', [
                                 'user_id'       => $userId,
                                 'challenge_id'  => $ch->id,
                                 'progress_date' => $todayStr,
@@ -1039,6 +1103,7 @@ class GameApiController extends Controller
             ]);
         }
 
+        $this->ensureUserColumns();
         $this->ensureDailyProgressTable();
         $this->ensureLevelProgressTable();
 
@@ -1071,6 +1136,16 @@ class GameApiController extends Controller
             ->pluck('challenge_id')
             ->map(fn ($id) => (string) $id)
             ->toArray();
+
+        // Sinkronisasi streak jika 3/3 misi sudah diklaim hari ini namun streak belum tercatat
+        if (count($claimedRows) >= 3 && $lastStreakDate !== $today) {
+            $currentStreak += 1;
+            $lastStreakDate = $today;
+            $this->updateUserXpAndStreak($userId, [
+                'streak_days'      => $currentStreak,
+                'last_streak_date' => $today,
+            ]);
+        }
 
         $todayEarnedXp = 0;
         $todaySpokCount = 0;
@@ -1227,9 +1302,9 @@ class GameApiController extends Controller
                 $current = min($todayWinStreak, $target);
             } elseif (str_contains($lower, 'spok') || str_contains($lower, 'susun kalimat')) {
                 $current = min($todaySpokCount, $target);
-            } elseif (str_contains($lower, 'baca')) {
+            } elseif (str_contains($lower, 'baca') || str_contains($lower, 'reading')) {
                 $current = min($todayReadingCount, $target);
-            } elseif (str_contains($lower, 'esai') || str_contains($lower, 'tulis')) {
+            } elseif (str_contains($lower, 'esai') || str_contains($lower, 'tulis') || str_contains($lower, 'writing')) {
                 $current = min($todayEssayCount, $target);
             } elseif (
                 str_contains($lower, 'level') ||
@@ -1287,22 +1362,18 @@ class GameApiController extends Controller
             return response()->json(['status' => 'error', 'message' => 'User tidak ditemukan'], 404);
         }
 
+        $this->ensureUserColumns();
         $this->ensureDailyProgressTable();
         $now = $this->nowWib();
         $today = $now->toDateString();
 
-        $checkQuery = DB::table('user_daily_progress')
+        $existingRow = DB::table('user_daily_progress')
             ->where('user_id', $userId)
-            ->where('challenge_id', $challengeId);
+            ->where('challenge_id', $challengeId)
+            ->where('progress_date', $today)
+            ->first();
 
-        if (Schema::hasColumn('user_daily_progress', 'progress_date')) {
-            $checkQuery->where('progress_date', $today);
-        }
-        if (Schema::hasColumn('user_daily_progress', 'is_completed')) {
-            $checkQuery->where('is_completed', 1);
-        }
-
-        if ($checkQuery->exists()) {
+        if ($existingRow && (int) ($existingRow->is_completed ?? 0) === 1) {
             return response()->json([
                 'status'           => 'success',
                 'already_claimed'  => true,
@@ -1313,41 +1384,31 @@ class GameApiController extends Controller
             ]);
         }
 
-        $matchData = [
-            'user_id'      => $userId,
-            'challenge_id' => $challengeId,
-        ];
-        if (Schema::hasColumn('user_daily_progress', 'progress_date')) {
-            $matchData['progress_date'] = $today;
+        if ($existingRow) {
+            DB::table('user_daily_progress')
+                ->where('id', $existingRow->id)
+                ->update([
+                    'current_value' => 999,
+                    'is_completed'  => 1,
+                    'updated_at'    => $now,
+                ]);
+        } else {
+            $this->insertSafe('user_daily_progress', [
+                'user_id'       => $userId,
+                'challenge_id'  => $challengeId,
+                'progress_date' => $today,
+                'current_value' => 999,
+                'is_completed'  => 1,
+                'created_at'    => $now,
+                'updated_at'    => $now,
+            ]);
         }
 
-        $updateValues = [
-            'current_value' => 999,
-            'is_completed'  => 1,
-        ];
-        if (Schema::hasColumn('user_daily_progress', 'updated_at')) {
-            $updateValues['updated_at'] = $now;
-        }
-        if (Schema::hasColumn('user_daily_progress', 'created_at')) {
-            $updateValues['created_at'] = $now;
-        }
-
-        DB::table('user_daily_progress')->updateOrInsert($matchData, $updateValues);
-
-        $countQuery = DB::table('user_daily_progress')->where('user_id', $userId);
-        if (Schema::hasColumn('user_daily_progress', 'progress_date')) {
-            $countQuery->where('progress_date', $today);
-        }
-        if (Schema::hasColumn('user_daily_progress', 'is_completed')) {
-            $countQuery->where('is_completed', 1);
-        }
-        $totalClaimedToday = (int) $countQuery->count();
-
-        if (!Schema::hasColumn('users', 'last_streak_date')) {
-            Schema::table('users', function ($table) {
-                $table->date('last_streak_date')->nullable();
-            });
-        }
+        $totalClaimedToday = (int) DB::table('user_daily_progress')
+            ->where('user_id', $userId)
+            ->where('progress_date', $today)
+            ->where('is_completed', 1)
+            ->count();
 
         $yesterday = $now->copy()->subDay()->toDateString();
         $lastStreakDate = $user->last_streak_date ?? null;
@@ -1528,10 +1589,20 @@ class GameApiController extends Controller
         DB::table('users')->where('id', $userId)->update($userUpdate);
 
         if (Schema::hasTable('class_students')) {
-            DB::table('class_students')->updateOrInsert(
-                ['class_id' => $classRow->id, 'user_id' => $userId],
-                ['updated_at' => $now, 'created_at' => $now]
-            );
+            $existsStudent = DB::table('class_students')
+                ->where('class_id', $classRow->id)
+                ->where('user_id', $userId)
+                ->first();
+            if ($existsStudent) {
+                DB::table('class_students')->where('id', $existsStudent->id)->update(['updated_at' => $now]);
+            } else {
+                $this->insertSafe('class_students', [
+                    'class_id'   => $classRow->id,
+                    'user_id'    => $userId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
         }
 
         return response()->json([
@@ -1545,6 +1616,7 @@ class GameApiController extends Controller
 
     public function getUserProfile($userId)
     {
+        $this->ensureUserColumns();
         $user = DB::table('users')->where('id', $userId)->first();
         if (!$user) {
             return response()->json(['status' => 'error', 'message' => 'User tidak ditemukan'], 404);
@@ -1597,20 +1669,24 @@ class GameApiController extends Controller
 
     public function updateUserProfile(Request $request, $userId)
     {
-        if (!Schema::hasColumn('users', 'nisn_nip')) {
-            Schema::table('users', function ($table) {
-                $table->string('nisn_nip', 50)->nullable();
-            });
-        }
-        if (!Schema::hasColumn('users', 'tanggal_lahir')) {
-            Schema::table('users', function ($table) {
-                $table->string('tanggal_lahir', 50)->nullable();
-            });
-        }
-        if (!Schema::hasColumn('users', 'avatar_photo')) {
-            Schema::table('users', function ($table) {
-                $table->longText('avatar_photo')->nullable();
-            });
+        try {
+            if (!Schema::hasColumn('users', 'nisn_nip')) {
+                Schema::table('users', function ($table) {
+                    $table->string('nisn_nip', 50)->nullable();
+                });
+            }
+            if (!Schema::hasColumn('users', 'tanggal_lahir')) {
+                Schema::table('users', function ($table) {
+                    $table->string('tanggal_lahir', 50)->nullable();
+                });
+            }
+            if (!Schema::hasColumn('users', 'avatar_photo')) {
+                Schema::table('users', function ($table) {
+                    $table->longText('avatar_photo')->nullable();
+                });
+            }
+        } catch (\Throwable $e) {
+            Log::warning('updateUserProfile schema warning: ' . $e->getMessage());
         }
 
         $updateData = [];
