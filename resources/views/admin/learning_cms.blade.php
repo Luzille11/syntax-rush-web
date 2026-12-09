@@ -53,19 +53,10 @@
                 default => 'bg-blue-600 text-white',
             };
 
-            // Pilih fallback gambar sesuai kategori materi jika cover upload hilang setelah redeploy
-            $titleLower = strtolower(($mod->title ?? '') . ' ' . ($mod->subtitle ?? ''));
-            if (str_contains($titleLower, 'esai') || str_contains($titleLower, 'menulis')) {
-                $fallbackCover = asset('images/LKPD_Menulis.png');
-            } elseif (str_contains($titleLower, 'ide pokok') || str_contains($titleLower, 'membaca')) {
-                $fallbackCover = asset('images/LKPD_Membaca.png');
-            } else {
-                $fallbackCover = asset('images/LKPD_SPOK.png');
-            }
-
+            $defaultBookCover = asset('images/cover_kelas4.jpg');
             $rawCover = trim((string) ($mod->cover_image ?? ''));
             if ($rawCover === '') {
-                $coverUrl = $fallbackCover;
+                $coverUrl = $defaultBookCover;
             } elseif (str_starts_with($rawCover, 'http://') || str_starts_with($rawCover, 'https://') || str_starts_with($rawCover, 'data:')) {
                 $coverUrl = $rawCover;
             } elseif (str_starts_with($rawCover, 'images/')) {
@@ -76,11 +67,11 @@
         @endphp
         <div class="cms-card bg-white border border-gray-200 rounded-2xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-4 flex flex-col">
             <!-- Thumbnail Poster LKPD + Badge Status & Difficulty -->
-            <div class="relative w-full h-48 rounded-xl overflow-hidden bg-emerald-50 mb-3.5 border border-gray-200">
+            <div class="relative w-full h-52 rounded-xl overflow-hidden bg-[#DDF0F9] mb-3.5 border border-gray-200">
                 <img src="{{ $coverUrl }}"
-                     onerror="this.onerror=null;this.src='{{ asset('images/LKPD_SPOK.png') }}';"
+                     onerror="this.onerror=null;this.src='{{ $defaultBookCover }}';"
                      alt="{{ $mod->title }}"
-                     class="w-full h-full object-cover">
+                     class="w-full h-full object-contain">
 
                 <!-- Badge Difficulty (Kiri Atas) -->
                 <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase shadow-sm {{ $diffBadgeClass }}">
@@ -188,7 +179,7 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block font-semibold text-gray-700 mb-1">Subjudul / Kelas (Subtitle)</label>
-                    <input type="text" name="subtitle" id="cmsSubtitle" placeholder="Contoh: Kelas III - S.P.O.K"
+                    <input type="text" name="subtitle" id="cmsSubtitle" placeholder="Contoh: Kelas IV - S.P.O.K"
                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#7A1E24]">
                 </div>
                 <div>

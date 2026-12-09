@@ -19,11 +19,11 @@
     </div>
     @endif
 
-    <div class="w-full grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+    <div class="w-full grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
 
         <!-- LEFT COLUMN: LEADERBOARD (DARI TABEL users) -->
-        <div class="w-full min-w-0 bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-5 sm:p-6 flex flex-col justify-between">
-            <div>
+        <div class="w-full h-full min-w-0 bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-5 sm:p-6 flex flex-col justify-between">
+            <div class="flex-1 flex flex-col">
                 <div class="flex items-center justify-between gap-2 mb-5">
                     <h2 class="font-heading text-base font-extrabold tracking-wide">
                         <span class="text-[#1F1210]">L</span><span class="text-[#7A1E24]">EADERBOARD</span>
@@ -33,7 +33,7 @@
                     </span>
                 </div>
 
-                <div class="space-y-3" id="leaderboardList">
+                <div class="flex-1 flex flex-col justify-between gap-3" id="leaderboardList">
                     @forelse ($leaderboard as $index => $player)
                     @php
                         $rank = ($leaderboard->currentPage() - 1) * $leaderboard->perPage() + $index + 1;
@@ -52,7 +52,7 @@
                         </span>
                     </div>
                     @empty
-                    <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-6 text-center text-xs text-gray-500">
+                    <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-6 text-center text-xs text-gray-500 my-auto">
                         Belum ada data pemain aktif pada tabel <code class="font-bold text-[#7A1E24]">users</code>.
                     </div>
                     @endforelse
@@ -103,7 +103,7 @@
         </div>
 
         <!-- RIGHT COLUMN: DAILY CHALLENGES (DARI TABEL daily_challenges & user_daily_progress) -->
-        <div class="w-full min-w-0 bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-5 sm:p-6 flex flex-col justify-between">
+        <div class="w-full h-full min-w-0 bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-5 sm:p-6 flex flex-col justify-between">
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <h2 class="font-heading text-base font-extrabold tracking-wide">
@@ -121,7 +121,6 @@
                 <div class="space-y-3">
                     @forelse ($challenges as $quest)
                     @php
-                        // Hitung tier peti langsung dari nominal reward_amount
                         $rewardAmt = (int) ($quest->reward_amount ?? 0);
 
                         if ($rewardAmt >= 100) {
@@ -135,7 +134,6 @@
                             $chestLabel = 'Chest Perunggu';
                         }
 
-                        // Toggle hijau menyala untuk 3 quest yang terpilih otomatis hari ini
                         $isTodayQuest = isset($quest->is_today_selected)
                             ? (bool) $quest->is_today_selected
                             : (bool) $quest->is_active;
