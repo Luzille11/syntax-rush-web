@@ -66,12 +66,12 @@
             }
         @endphp
         <div class="cms-card bg-white border border-gray-200 rounded-2xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-4 flex flex-col">
-            <!-- Thumbnail Poster LKPD + Badge Status & Difficulty -->
-            <div class="relative w-full h-52 rounded-xl overflow-hidden bg-[#DDF0F9] mb-3.5 border border-gray-200">
+            <!-- Thumbnail Poster LKPD Full Bingkai + Badge Status & Difficulty -->
+            <div class="relative w-full h-56 rounded-xl overflow-hidden bg-emerald-50 mb-3.5 border border-gray-200">
                 <img src="{{ $coverUrl }}"
                      onerror="this.onerror=null;this.src='{{ $defaultBookCover }}';"
                      alt="{{ $mod->title }}"
-                     class="w-full h-full object-contain">
+                     class="w-full h-full object-fill">
 
                 <!-- Badge Difficulty (Kiri Atas) -->
                 <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase shadow-sm {{ $diffBadgeClass }}">

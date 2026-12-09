@@ -21,7 +21,7 @@
 
     <div class="w-full grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
 
-        <!-- LEFT COLUMN: LEADERBOARD (DARI TABEL users) -->
+        <!-- LEFT COLUMN: LEADERBOARD (12 USER PER HALAMAN) -->
         <div class="w-full h-full min-w-0 bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-5 sm:p-6 flex flex-col justify-between">
             <div class="flex-1 flex flex-col">
                 <div class="flex items-center justify-between gap-2 mb-5">
@@ -33,12 +33,12 @@
                     </span>
                 </div>
 
-                <div class="flex-1 flex flex-col justify-between gap-3" id="leaderboardList">
+                <div class="flex-1 flex flex-col justify-start gap-2.5" id="leaderboardList">
                     @forelse ($leaderboard as $index => $player)
                     @php
                         $rank = ($leaderboard->currentPage() - 1) * $leaderboard->perPage() + $index + 1;
                     @endphp
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-[0_3px_12px_rgba(0,0,0,0.06)] px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-[0_3px_12px_rgba(0,0,0,0.06)] px-4 py-2.5 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <span class="font-heading font-extrabold text-sm text-[#1F1210] w-5 text-center shrink-0">{{ $rank }}</span>
                             <div class="w-8 h-8 rounded-full bg-[#1F0B0C] text-white flex items-center justify-center text-xs font-bold shrink-0">
@@ -102,7 +102,7 @@
             </div>
         </div>
 
-        <!-- RIGHT COLUMN: DAILY CHALLENGES (DARI TABEL daily_challenges & user_daily_progress) -->
+        <!-- RIGHT COLUMN: DAILY CHALLENGES -->
         <div class="w-full h-full min-w-0 bg-white border border-gray-200 rounded-3xl shadow-[0_8px_25px_rgba(0,0,0,0.08)] p-5 sm:p-6 flex flex-col justify-between">
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-5">

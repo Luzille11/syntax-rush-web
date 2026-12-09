@@ -89,7 +89,7 @@ class ControlController extends Controller
             ->whereIn('account_status', ['active', 'Aktif'])
             ->orderByDesc('xp_point')
             ->orderBy('nama_lengkap')
-            ->paginate(6);
+            ->paginate(12);
 
         // 2. Gunakan zona waktu WIB (Asia/Jakarta) dan rumus shuffle yang sama persis dengan aplikasi Flutter
         $now = Carbon::now('Asia/Jakarta');
